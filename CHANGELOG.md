@@ -549,6 +549,17 @@ A font heuristic also cannot tell a structural heading from display text that bo
 
 #### Added
 
+- **New iPhone Duo technique** (`IPhoneDuoView.swift`, `Documentation/IPhoneDuo.md`). Four examples, each opened full screen: a native `TabView` and a custom `HStack` tab bar, and a native `.toolbar` and a custom `HStack` top bar and bottom toolbar. On iPhone Duo the system moves native bars into a column on the side of the display when the device is closed and on the inner display in landscape. It doesn't move custom bars, so they stay horizontal in every pose. Measured on the iPhone Duo simulator running iOS 27.2, on the 466 × 678 pt outer display:
+
+  - **Native `TabView`**: a side column that stays the same size at every text size, so the list keeps the full height of the display.
+  - **Custom tab bar** pinned with `.safeAreaInset(edge: .bottom)`: 100 pt tall at Extra Extra Large text and 261 pt at the largest accessibility size, where the tab names break in the middle of words and about 3 list rows are visible against about 6 with `TabView`.
+  - **Native `.toolbar`**: Close at the top of the side column, then six 38 × 38 pt actions, unchanged at the largest accessibility size.
+  - **Custom toolbar**: the two bars take 138 pt at Extra Extra Large text and 173 pt at the largest accessibility size. A fixed row of six icon buttons has no overflow menu, so at that size the Share button starts 13 pt past the leading edge of the screen and is partly cut off. In landscape on the outer display, the bars leave room for about two lines of the article.
+
+  Both custom bars pass `a11y-check`, and their accessibility trees are correct: buttons are named, and the tab bar has `.isTabBar`, a label, and `.isSelected` on the current tab. The page says so, because nothing in the tree shows the failure. It only shows on screen, in specific poses and text sizes. On the inner display in portrait, the native bars stay at the top and bottom, as Apple documents. The partially open pose was tested and didn't change any of these layouts in landscape.
+
+  `a11y-check`'s `missing-navigation-title` flags a `List` or `ScrollView` subview that sets its own `.navigationTitle` once the title is removed from the `NavigationStack` root, and flags the root once the title is moved into the subview. So the page sets the title in both places, with the same string.
+
 - **Page Titles documents the iOS 27 shrink-to-fit regression** (`Documentation/PageTitles.md`). A `.navigationTitleFitsWidth()` modifier and demo screen were added and then **reverted**: they worked at the `NavigationStack` root but not on a pushed screen, which is the only way the demo was reachable, so the technique was withdrawn rather than shipped broken. What remains is the measurement.
 
   **The regression itself is confirmed.** Running this app unmodified on both runtimes, its own 46-character title renders in full and visibly shrunk on iOS 26.5 and as `List of Accessibility T…` on iOS 27.0. A runtime walk finds an identical hierarchy on both — one `UILabel` under `NavigationBarLargeTitleView` — but the label reads back `adjustsFontSizeToFitWidth == true` on 26.5 and `false` on 27.0: iOS 27 no longer applies `UIAppearance` values to it.

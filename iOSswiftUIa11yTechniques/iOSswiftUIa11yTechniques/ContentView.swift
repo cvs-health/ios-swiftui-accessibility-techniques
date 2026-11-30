@@ -174,6 +174,7 @@ struct ContentView: View {
         case "horizontal scroll views": HorizontalScrollView()
         case "informative images": InformativeView()
         case "input instructions": InputInstructionsView()
+        case "iphone duo": IPhoneDuoView()
         case "accessibility input labels": InputLabelsView()
         case "language": LanguageView()
         case "large content viewer": LargeContentViewerView()

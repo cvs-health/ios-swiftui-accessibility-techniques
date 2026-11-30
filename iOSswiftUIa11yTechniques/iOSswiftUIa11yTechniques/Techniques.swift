@@ -67,6 +67,7 @@ let techniques: [Techniques] = [
     Techniques(name: "Increase Contrast"),
     Techniques(name: "Informative Images"),
     Techniques(name: "Input Instructions"),
+    Techniques(name: "iPhone Duo"),
     Techniques(name: "Accessibility Input Labels"),
     Techniques(name: "Language"),
     Techniques(name: "Large Content Viewer"),

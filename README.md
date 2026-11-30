@@ -145,6 +145,7 @@ See **[a11y-check/README.md](a11y-check/README.md)** for full usage, options, an
 - [Increase Contrast](iOSswiftUIa11yTechniques/Documentation/IncreaseContrast.md)
 - [Informative Images](iOSswiftUIa11yTechniques/Documentation/InformativeImages.md)
 - [Input Instructions](iOSswiftUIa11yTechniques/Documentation/InputInstructions.md)
+- [iPhone Duo](iOSswiftUIa11yTechniques/Documentation/IPhoneDuo.md)
 
 ### L
 - [Language](iOSswiftUIa11yTechniques/Documentation/Language.md)

@@ -21,6 +21,7 @@ private enum DuoExample: String, Identifiable {
     case customTabBar
     case nativeToolbar
     case customToolbar
+    case customViewToolbarItems
 
     var id: String { rawValue }
 }
@@ -64,7 +65,14 @@ struct IPhoneDuoView: View {
                     .buttonStyle(.bordered)
                 DisclosureGroup("Details") {
                     Text("The bad example builds its own top bar and bottom toolbar from `HStack`s of icon buttons with `.accessibilityLabel`s. On iPhone Duo both bars stay horizontal in every pose, so on the short outer display the article loses the height of two bars, 138 of the display's 678 points at the Extra Extra Large text size, and Close stays at the top left instead of the top of the side column, where native bars put it. Measured at the largest accessibility text size on the outer display: the six icons no longer fit in the row, there is no overflow menu for them to move into, and the Share button is pushed 13 points past the leading edge of the screen, so part of it is cut off. The two bars have grown to 173 points by then. In landscape on the outer display, they leave room for only about two lines of the article.")
-                }.accessibilityHint("Bad Example: custom toolbar")
+                }.padding(.bottom).accessibilityHint("Bad Example: custom toolbar")
+
+                exampleHeading("Bad Example: native toolbar with custom view items", isGood: false)
+                Button("Open Custom View Toolbar Items Example") { presented = .customViewToolbarItems }
+                    .buttonStyle(.bordered)
+                DisclosureGroup("Details") {
+                    Text("This bad example uses a native `.toolbar` on a `NavigationStack`, but each of its six actions is a `Button` whose label is a custom view: a `VStack` of an `Image` and a caption `Text`, a common icon-over-caption pattern. Apple notes that an item with a custom view instead of a title or icon is not placed in the side column. Measured on the iPhone Duo outer display: Close moves to the top of the side column as usual, but the actions stay in a horizontal bar along the bottom of the screen, over the end of the article. Only four of them fit, Share, Favorite, Comment, and Print. The system moves Duplicate and Delete into a More overflow button, and puts that button in the side column, so the same group of actions is split between the bottom bar and the side of the screen, and two of them are hidden behind a button far from the other four. The accessibility tree is correct: each button is named by its caption, the More menu lists Duplicate and Delete by name, and a long press shows the Large Content Viewer, so nothing here is found by a VoiceOver or a11y-check pass. The fix is the good native toolbar example: give each item a `Label` with a title and a symbol and let the system choose how to draw it.")
+                }.accessibilityHint("Bad Example: native toolbar with custom view items")
             }
             .navigationTitle("iPhone Duo")
             .padding()
@@ -75,6 +83,7 @@ struct IPhoneDuoView: View {
             case .customTabBar: DuoCustomTabBarExample()
             case .nativeToolbar: DuoNativeToolbarExample()
             case .customToolbar: DuoCustomToolbarExample()
+            case .customViewToolbarItems: DuoCustomViewToolbarItemsExample()
             }
         }
     }
@@ -312,6 +321,42 @@ private struct DuoCustomToolbarExample: View {
                 .background(.bar)
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+}
+
+// MARK: - Bad: native toolbar with custom view items
+
+private struct DuoCustomViewToolbarItemsExample: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var status = ""
+
+    var body: some View {
+        NavigationStack {
+            DuoArticle(status: status)
+                .navigationTitle("Article")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                            .accessibilityLabel("Close Custom View Toolbar Items Example")
+                    }
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        ForEach(duoActions) { action in
+                            Button {
+                                status = "\(action.title) selected"
+                            } label: {
+                                VStack(spacing: 2) {
+                                    Image(systemName: action.systemImage)
+                                        .accessibilityHidden(true)
+                                    Text(action.title)
+                                        .font(.caption2)
+                                }
+                            }
+                            .accessibilityLabel(action.title)
+                        }
+                    }
+                }
         }
     }
 }

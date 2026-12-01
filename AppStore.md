@@ -96,20 +96,28 @@ App Store Connect takes up to 10 screenshots per display size. Upload all 10 for
 
 Both sizes are the simulator's native screenshot size, so no resizing is needed. Capture in light mode at the default (Large) text size, with the status bar set by `xcrun simctl status_bar <udid> override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`.
 
-The set, in upload order. Each one is scrolled past the page's introduction so the demo fills the screen:
+The set, in upload order. Six are taken with VoiceOver on, so the VoiceOver cursor box shows which element is focused:
 
 | # | Technique | What it shows |
 | --- | --- | --- |
-| 1 | Cards | The good newsletter card with its "Get 10% off" badge |
-| 2 | Swipe Actions | An inbox row swiped open to its Flag and Delete actions |
-| 3 | Accessibility Custom Content | The seat map |
-| 4 | Dynamic Type | Large text wrapping in a field and a full-width button |
-| 5 | Smart Invert | The good example's photos, which keep their colors under Smart Invert with `.accessibilityIgnoresInvertColors()` |
-| 6 | Maps | The map with its single-tap pan and zoom buttons |
-| 7 | Date & Time Pickers | The graphical calendar and wheel time picker |
-| 8 | TipKit | Two tips with their action buttons |
-| 9 | Radio Buttons | The good and bad color pickers with their black and red swatches. VoiceOver can't tell the bad example's buttons are radio buttons |
-| 10 | Charts | The temperature chart with its shape-coded legend |
+| 1 | iPhone Duo | The good and bad examples: native and custom tab bars and toolbars |
+| 2 | Accordions | VoiceOver on, focused on the expanded good `DisclosureGroup` ("Terms and Conditions Button Expanded") |
+| 3 | Adjustable Action | VoiceOver on, focused on the good star rating ("Rate your experience 0 star adjustable") |
+| 4 | Charts | The good chart with its shape-coded legend, and the Bad Example heading below it |
+| 5 | Checkboxes | VoiceOver on, focused on the good single checkbox ("Accept Terms Switch button Unchecked") |
+| 6 | Combining Focus | VoiceOver on, one cursor box around the combined John Doe cell ("John Doe, Options Button") |
+| 7 | Contrast | The bad examples: low-contrast text, a low-contrast field and button, and hardcoded colors |
+| 8 | Drag & Drop | The good reorderable list after tapping Bananas, with Move Up and Move Down showing |
+| 9 | Dynamic Type | The bad examples at the Accessibility Large text size, where `.lineLimit(1)` and a horizontal `TextField` truncate |
+| 10 | Headings | VoiceOver on, focused on the level 2 Store Hours heading, with the Headings rotor showing |
+
+**The good and bad charts can't be shown in one screenshot.** Each chart takes most of the screen height, so on both displays the bad chart starts below the bottom edge. The Charts shot shows the good chart and the Bad Example heading instead.
+
+### Capturing with VoiceOver
+
+Turn VoiceOver on from a UI test with `XCUIDevice.shared.voiceOverService.enable()` (iOS 27 runtime). To focus an element, step the cursor with `moveForward()` until `currentSpeech().utterance` matches it. Tapping an element with VoiceOver on also moves the cursor, but on the inner display, once the device had been rotated, the tap no longer reached it. To show the rotor, send `ctrl+opt+cmd+RightArrow` with `typeKey` until VoiceOver says "Headings", and take the screenshot about half a second after the last press: the rotor fades out after that. VoiceOver also announces orientation changes ("portrait flipped"), which can be the current speech right after a rotation.
+
+Check the orientation before every shot. Device Hub's pose and rotate buttons change the orientation of both displays, and the outer display was found in landscape twice during capture without any rotate press in between.
 
 Avoid pages that open with long introductions at the top, pages that bring up the keyboard (Error Validation moves focus into the first invalid field, which is correct but hides half the screen), and the Pickers page's search, which matches Date & Time Pickers first.
 

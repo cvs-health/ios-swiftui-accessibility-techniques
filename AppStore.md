@@ -125,6 +125,26 @@ Check the orientation before every shot. Device Hub's pose and rotate buttons ch
 
 Avoid pages that open with long introductions at the top, pages that bring up the keyboard (Error Validation moves focus into the first invalid field, which is correct but hides half the screen), and the Pickers page's search, which matches Date & Time Pickers first.
 
+## App Preview
+
+App Store Connect takes up to three app previews per device size. iPhone Duo previews use the standard iPhone preview size, **886 × 1920 portrait** or 1920 × 886 landscape, not the Duo's own screen size, and must be 15 to 30 seconds long at 30 fps.
+
+`iPhoneDuo-AppPreview.mov` is 28.6 seconds, 886 × 1920, H.264 High profile level 4.0 at a constant 30 fps, with a silent stereo 48 kHz AAC track. It is seven scenes recorded on the outer display, each scaled into the frame below a short title:
+
+| # | Title | Scene |
+| --- | --- | --- |
+| 1 | 93 SwiftUI accessibility techniques | Scrolling the technique index |
+| 2 | Good and bad examples, side by side | Contrast scrolling from its good examples into its bad examples |
+| 3 | See what VoiceOver says | Accordions, the VoiceOver cursor moving to the expanded `DisclosureGroup` with the Caption Panel filling in |
+| 4 | Navigate with the rotor | Headings, the rotor turning to Headings on the level 2 heading |
+| 5 | One element, one VoiceOver stop | Combining Focus, the cursor landing on the combined John Doe cell |
+| 6 | Find what breaks at large text sizes | Dynamic Type at Accessibility Large, scrolling into the truncated bad examples |
+| 7 | Made for iPhone Duo | Opening the native toolbar example, whose actions move into the side column |
+
+The video has no VoiceOver audio: `simctl io recordVideo` records the screen only, so the Caption Panel shows the speech instead. To add narration or VoiceOver's own voice, record the Mac's audio output separately and replace the silent track.
+
+Two measured values are below the published targets. The video averages about 2.9 Mbps against a 10 to 12 Mbps target, because the footage is mostly still screens and the H.264 encoder has no minimum bitrate. The silent audio track is set to 256 kbps but encodes to almost nothing. Both are targets rather than stated limits, but if App Store Connect rejects the file, those are the two to look at first.
+
 ## Promotional Text
 
 170 characters maximum, and the one field you can change **without submitting a new build** — use it for whatever is newest. This is 160:

@@ -108,7 +108,7 @@ The set, in upload order. Each one is scrolled past the page's introduction so t
 | 6 | Maps | The map with its single-tap pan and zoom buttons |
 | 7 | Date & Time Pickers | The graphical calendar and wheel time picker |
 | 8 | TipKit | Two tips with their action buttons |
-| 9 | Radio Buttons | The bad example's red color swatch beside radio buttons that VoiceOver can't tell are radio buttons |
+| 9 | Radio Buttons | The good and bad color pickers with their black and red swatches. VoiceOver can't tell the bad example's buttons are radio buttons |
 | 10 | Charts | The temperature chart with its shape-coded legend |
 
 Avoid pages that open with long introductions at the top, pages that bring up the keyboard (Error Validation moves focus into the first invalid field, which is correct but hides half the screen), and the Pickers page's search, which matches Date & Time Pickers first.

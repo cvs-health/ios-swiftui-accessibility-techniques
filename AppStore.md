@@ -15,12 +15,13 @@ Accessibility Techniques
 ```text
 Learn how to build accessible iOS apps by seeing the same component done right and done wrong, side by side.
 
-Accessibility Techniques is a working reference of 91 SwiftUI techniques. Every one ships a good and a bad example you can test yourself with VoiceOver turned on, so you hear the difference a proper accessibility label makes and what breaks when focus is not managed. Each technique maps to the WCAG 2.2 success criteria it satisfies.
+Accessibility Techniques is a working reference of 93 SwiftUI techniques. Every one ships a good and a bad example you can test yourself with VoiceOver turned on, so you hear the difference a proper accessibility label makes and what breaks when focus is not managed. Each technique maps to the WCAG 2.2 success criteria it satisfies.
 
 What's inside
-• 91 techniques in a searchable, alphabetical index
+• 93 techniques in a searchable, alphabetical index
 • Good and bad examples side by side, each with a Details note explaining exactly why it passes or fails
 • Coverage of VoiceOver, Voice Control, Dynamic Type, Dark Mode, Reduce Motion, Increase Contrast, Smart Invert, and more
+• Made for iPhone Duo, with a technique showing why native tab bars and toolbars adapt to its displays and custom ones don't
 • Written documentation for every technique, linked to the relevant WCAG criteria and Apple's developer docs
 • A companion watchOS app
 
@@ -45,8 +46,8 @@ Two numbers in the description have to be maintained by hand:
 
 | Claim | Source of truth | Current |
 | --- | --- | --- |
-| techniques | entries in `iOSswiftUIa11yTechniques/iOSswiftUIa11yTechniques/Techniques.swift` | 89 |
-| a11y-check rules | `a11y-check --list-rules` header line | 45 rules |
+| techniques | entries in `iOSswiftUIa11yTechniques/iOSswiftUIa11yTechniques/Techniques.swift` | 93 |
+| a11y-check rules | `a11y-check --list-rules` header line of the released version (`brew install` 0.7.0) | 46 rules (`main` has 47, not yet released) |
 | WCAG criteria | unique criteria across those rules, see below | 24 criteria |
 
 Both are also quoted in [README.md](README.md), `a11y-check/README.md`, `Documentation/A11yCheck.md`, `SKILL.md`, and `A11yCheckView.swift` — update all of them together. To recount the criteria:
@@ -82,14 +83,42 @@ Alternatives, both within the limit:
 | --- | --- |
 | `Good and bad WCAG examples` | 26 |
 | `SwiftUI accessibility, tested` | 29 |
-| `89 SwiftUI a11y techniques` | 26 |
+| `93 SwiftUI a11y techniques` | 26 |
+
+## Screenshots
+
+App Store Connect takes up to 10 screenshots per display size. Upload all 10 for each iPhone Duo display. From April 2027, iPhone Duo screenshots are required for any app built with the iOS 27.1 SDK or later, and uploading them adds the "made for iPhone Duo" badge to the product page.
+
+| Display | Size (portrait) | Simulator capture |
+| --- | --- | --- |
+| iPhone Duo outer display | 1398 × 2034 | `xcrun simctl io <udid> screenshot --display=primary` with the device Closed |
+| iPhone Duo inner display | 2007 × 2853 | `xcrun simctl io <udid> screenshot --display=primary-1` with the device Open and rotated to portrait |
+
+Both sizes are the simulator's native screenshot size, so no resizing is needed. Capture in light mode at the default (Large) text size, with the status bar set by `xcrun simctl status_bar <udid> override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`.
+
+The set, in upload order. Each one is scrolled past the page's introduction so the demo fills the screen:
+
+| # | Technique | What it shows |
+| --- | --- | --- |
+| 1 | Cards | The good newsletter card with its "Get 10% off" badge |
+| 2 | Swipe Actions | An inbox row swiped open to its Flag and Delete actions |
+| 3 | Accessibility Custom Content | The seat map |
+| 4 | Dynamic Type | Large text wrapping in a field and a full-width button |
+| 5 | Smart Invert | The good example's photos, which keep their colors under Smart Invert with `.accessibilityIgnoresInvertColors()` |
+| 6 | Maps | The map with its single-tap pan and zoom buttons |
+| 7 | Date & Time Pickers | The graphical calendar and wheel time picker |
+| 8 | TipKit | Two tips with their action buttons |
+| 9 | Radio Buttons | The bad example's red color swatch beside radio buttons that VoiceOver can't tell are radio buttons |
+| 10 | Charts | The temperature chart with its shape-coded legend |
+
+Avoid pages that open with long introductions at the top, pages that bring up the keyboard (Error Validation moves focus into the first invalid field, which is correct but hides half the screen), and the Pickers page's search, which matches Date & Time Pickers first.
 
 ## Promotional Text
 
-170 characters maximum, and the one field you can change **without submitting a new build** — use it for whatever is newest. This is 164:
+170 characters maximum, and the one field you can change **without submitting a new build** — use it for whatever is newest. This is 160:
 
 ```text
-New: Accessibility Custom Content. See how a seat map tells VoiceOver users which seats are window, middle, or aisle when the layout is the only thing that says so.
+New: iPhone Duo. See why native tab bars and toolbars move to the side of the outer display and custom ones don't, tested in every pose and at large text sizes.
 ```
 
 A neutral evergreen alternative, 153 characters:

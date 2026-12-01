@@ -96,11 +96,11 @@ App Store Connect takes up to 10 screenshots per display size. Upload all 10 for
 
 Both sizes are the simulator's native screenshot size, so no resizing is needed. Capture in light mode at the default (Large) text size, with the status bar set by `xcrun simctl status_bar <udid> override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`.
 
-The set, in upload order. Six are taken with VoiceOver on, so the VoiceOver cursor box shows which element is focused:
+The set, in upload order. Five are taken with VoiceOver on and its Caption Panel turned on, so each shows the VoiceOver cursor box around the focused element and, along the bottom of the screen, the text VoiceOver speaks:
 
 | # | Technique | What it shows |
 | --- | --- | --- |
-| 1 | iPhone Duo | The good and bad examples: native and custom tab bars and toolbars |
+| 1 | iPhone Duo | The good native toolbar example. On the outer display the system moves Close and the six actions into the side column; on the inner display in portrait they stay a standard bottom toolbar |
 | 2 | Accordions | VoiceOver on, focused on the expanded good `DisclosureGroup` ("Terms and Conditions Button Expanded") |
 | 3 | Adjustable Action | VoiceOver on, focused on the good star rating ("Rate your experience 0 star adjustable") |
 | 4 | Charts | The good chart with its shape-coded legend, and the Bad Example heading below it |
@@ -109,13 +109,17 @@ The set, in upload order. Six are taken with VoiceOver on, so the VoiceOver curs
 | 7 | Contrast | The bad examples: low-contrast text, a low-contrast field and button, and hardcoded colors |
 | 8 | Drag & Drop | The good reorderable list after tapping Bananas, with Move Up and Move Down showing |
 | 9 | Dynamic Type | The bad examples at the Accessibility Large text size, where `.lineLimit(1)` and a horizontal `TextField` truncate |
-| 10 | Headings | VoiceOver on, focused on the level 2 Store Hours heading, with the Headings rotor showing |
+| 10 | Headings | VoiceOver on, focused on the level 2 Store Hours heading, with the Headings rotor showing. The caption reads "Headings", because VoiceOver announces the rotor setting the moment it changes |
+
+An alternate Headings shot, `alternates/<display>/10-headings-level-caption.png`, has the same focus without the rotor, and its caption reads "Store Hours, Heading level 2". The rotor overlay and a heading-level caption can't appear together: a burst of 12 screenshots from the moment the rotor turned showed "Headings" in the caption in every frame.
 
 **The good and bad charts can't be shown in one screenshot.** Each chart takes most of the screen height, so on both displays the bad chart starts below the bottom edge. The Charts shot shows the good chart and the Bad Example heading instead.
 
 ### Capturing with VoiceOver
 
-Turn VoiceOver on from a UI test with `XCUIDevice.shared.voiceOverService.enable()` (iOS 27 runtime). To focus an element, step the cursor with `moveForward()` until `currentSpeech().utterance` matches it. Tapping an element with VoiceOver on also moves the cursor, but on the inner display, once the device had been rotated, a tap left the cursor on the Back button. To show the rotor, send `ctrl+opt+cmd+RightArrow` with `typeKey` until VoiceOver says "Headings", and take the screenshot about half a second after the last press: the rotor fades out after that. VoiceOver also announces orientation changes ("portrait flipped"), which can be the current speech right after a rotation.
+Turn on the Caption Panel first, in Settings > Accessibility > VoiceOver > Caption Panel. A UI test can do this with `XCUIApplication(bundleIdentifier: "com.apple.Preferences")`, but tap the right edge of the row: tapping the middle lands on the label and leaves the switch off. Wait about 4 seconds after focusing before the screenshot, because the panel fills in as VoiceOver speaks. Turn the panel off again afterwards.
+
+Turn VoiceOver on from a UI test with `XCUIDevice.shared.voiceOverService.enable()` (iOS 27 runtime). To focus an element, step the cursor with `moveForward()` until `currentSpeech().utterance` matches it. Do any tapping (such as expanding the accordion) before turning VoiceOver on: with VoiceOver on, a tap only moves the cursor. Tapping an element with VoiceOver on also moves the cursor, but on the inner display, once the device had been rotated, a tap left the cursor on the Back button. To show the rotor, send `ctrl+opt+cmd+RightArrow` with `typeKey` until VoiceOver says "Headings", and take the screenshot about half a second after the last press: the rotor fades out after that. VoiceOver also announces orientation changes ("portrait flipped"), which can be the current speech right after a rotation.
 
 Check the orientation before every shot. Device Hub's pose and rotate buttons change the orientation of both displays, and the outer display was found in landscape twice during capture without any rotate press in between.
 

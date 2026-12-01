@@ -115,7 +115,7 @@ The set, in upload order. Six are taken with VoiceOver on, so the VoiceOver curs
 
 ### Capturing with VoiceOver
 
-Turn VoiceOver on from a UI test with `XCUIDevice.shared.voiceOverService.enable()` (iOS 27 runtime). To focus an element, step the cursor with `moveForward()` until `currentSpeech().utterance` matches it. Tapping an element with VoiceOver on also moves the cursor, but on the inner display, once the device had been rotated, the tap no longer reached it. To show the rotor, send `ctrl+opt+cmd+RightArrow` with `typeKey` until VoiceOver says "Headings", and take the screenshot about half a second after the last press: the rotor fades out after that. VoiceOver also announces orientation changes ("portrait flipped"), which can be the current speech right after a rotation.
+Turn VoiceOver on from a UI test with `XCUIDevice.shared.voiceOverService.enable()` (iOS 27 runtime). To focus an element, step the cursor with `moveForward()` until `currentSpeech().utterance` matches it. Tapping an element with VoiceOver on also moves the cursor, but on the inner display, once the device had been rotated, a tap left the cursor on the Back button. To show the rotor, send `ctrl+opt+cmd+RightArrow` with `typeKey` until VoiceOver says "Headings", and take the screenshot about half a second after the last press: the rotor fades out after that. VoiceOver also announces orientation changes ("portrait flipped"), which can be the current speech right after a rotation.
 
 Check the orientation before every shot. Device Hub's pose and rotate buttons change the orientation of both displays, and the outer display was found in landscape twice during capture without any rotate press in between.
 

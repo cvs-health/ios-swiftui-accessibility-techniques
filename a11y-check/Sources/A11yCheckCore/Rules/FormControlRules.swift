@@ -138,6 +138,37 @@ public struct TextFieldMissingLabelRule: A11yRule {
         return false
     }
 
+    /// Whether a text input gets an accessible name from somewhere other than its own title
+    /// argument. Shared with `TextEditorMissingLabelRule`, which has no title argument to fall
+    /// back on, so both rules credit exactly the same labelling patterns.
+    func isLabelled(
+        _ view: ViewHierarchyVisitor.DetectedView,
+        syntax: SourceFileSyntax,
+        context: RuleContext,
+        otherViewOffsets: [Int]
+    ) -> Bool {
+        // Has explicit .accessibilityLabel in the modifier chain — OK
+        if view.modifiers.hasModifier("accessibilityLabel") { return true }
+
+        // Modifier chain may be split by #if / #endif; .accessibilityLabel may appear in a following statement
+        let viewStart = view.callExpr.positionAfterSkippingLeadingTrivia.utf8Offset
+        if hasAccessibilityLabelInFollowingStatements(chainRoot: view.chainRoot, viewStartOffset: viewStart, syntax: syntax, viewAliases: context.configOptions.viewAliases) {
+            return true
+        }
+        // Fallback: scan source after this view's chain for ".accessibilityLabel(" (handles #if / #endif splitting)
+        if hasAccessibilityLabelInSourceAfterView(
+            chainRoot: view.chainRoot,
+            context: context,
+            otherViewOffsets: otherViewOffsets
+        ) {
+            return true
+        }
+
+        // Inside LabeledContent("Label") { ... } — the LabeledContent provides
+        // both a persistent visible label and the VoiceOver accessible name.
+        return isInsideLabeledContent(view.callExpr)
+    }
+
     public func check(syntax: SourceFileSyntax, context: RuleContext) -> [A11yDiagnostic] {
         let visitor = ViewHierarchyVisitor.analyze(syntax, viewAliases: context.configOptions.viewAliases)
         var diagnostics: [A11yDiagnostic] = []
@@ -148,28 +179,7 @@ public struct TextFieldMissingLabelRule: A11yRule {
         let otherViewOffsets = visitor.detectedViews.map { $0.callExpr.positionAfterSkippingLeadingTrivia.utf8Offset }
 
         for view in textFields {
-            let mods = view.modifiers
-
-            // Has explicit .accessibilityLabel in the modifier chain — OK
-            if mods.hasModifier("accessibilityLabel") { continue }
-
-            // Modifier chain may be split by #if / #endif; .accessibilityLabel may appear in a following statement
-            let viewStart = view.callExpr.positionAfterSkippingLeadingTrivia.utf8Offset
-            if hasAccessibilityLabelInFollowingStatements(chainRoot: view.chainRoot, viewStartOffset: viewStart, syntax: syntax, viewAliases: context.configOptions.viewAliases) {
-                continue
-            }
-            // Fallback: scan source after this view's chain for ".accessibilityLabel(" (handles #if / #endif splitting)
-            if hasAccessibilityLabelInSourceAfterView(
-                chainRoot: view.chainRoot,
-                context: context,
-                otherViewOffsets: otherViewOffsets
-            ) {
-                continue
-            }
-
-            // Inside LabeledContent("Label") { ... } — the LabeledContent provides
-            // both a persistent visible label and the VoiceOver accessible name.
-            if isInsideLabeledContent(view.callExpr) { continue }
+            if isLabelled(view, syntax: syntax, context: context, otherViewOffsets: otherViewOffsets) { continue }
 
             let inlineLabel = view.firstStringArgument ?? ""
             if inlineLabel.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -191,6 +201,54 @@ public struct TextFieldMissingLabelRule: A11yRule {
             }
         }
         return diagnostics
+    }
+}
+
+// MARK: - TextEditor Missing Label Rule
+
+/// Flags a `TextEditor` with no accessible name.
+///
+/// `TextEditor` has no title or placeholder parameter, so unlike `TextField` it never has a
+/// name of its own: a bare `TextEditor(text:)` is announced only as "text view" plus whatever
+/// has been typed. A `Text` above it, or one overlaid in a `ZStack` as a fake placeholder, is a
+/// separate element and does not name it. It is credited exactly as `textfield-missing-label`
+/// credits a field — `.accessibilityLabel` on the editor or a following statement, or an
+/// enclosing `LabeledContent("…")`.
+///
+/// A separate rule ID rather than more types on `textfield-missing-label`, so that a codebase
+/// already gating on the TextField rule can tune this one with `severity_overrides` on its own.
+/// Measured on its first run: 9 findings across flagship and aetnahealth, 5 real, with the same
+/// known false-positive mode as the TextField rule — a wrapper whose editor sits in a computed
+/// property and whose label is applied at the call site — plus 2 in example-app-only code.
+///
+/// WCAG 3.3.2 Labels or Instructions — visible label must persist
+/// WCAG 4.1.2 Name, Role, Value — accessible name must be provided
+public struct TextEditorMissingLabelRule: A11yRule {
+    public let id = "texteditor-missing-label"
+    public let name = "TextEditor Missing Label"
+    public let severity = A11ySeverity.error
+    public let impact = A11yImpact.critical
+    public let wcagCriteria = ["3.3.2", "4.1.2"]
+    public let description = "TextEditor has no built-in label, so it needs a persistent visible label (3.3.2) and an accessible name via .accessibilityLabel() (4.1.2)."
+
+    private let labelling = TextFieldMissingLabelRule()
+
+    public init() {}
+
+    public func check(syntax: SourceFileSyntax, context: RuleContext) -> [A11yDiagnostic] {
+        let visitor = ViewHierarchyVisitor.analyze(syntax, viewAliases: context.configOptions.viewAliases)
+        let otherViewOffsets = visitor.detectedViews.map { $0.callExpr.positionAfterSkippingLeadingTrivia.utf8Offset }
+
+        return visitor.views(ofType: "TextEditor").compactMap { view in
+            if labelling.isLabelled(view, syntax: syntax, context: context, otherViewOffsets: otherViewOffsets) { return nil }
+            return makeDiagnostic(
+                message: "TextEditor has no built-in label and no .accessibilityLabel(), so it has no accessible name — VoiceOver announces only \"text view\" and its contents (WCAG 4.1.2). A Text above it or overlaid as a placeholder does not name it. Add a visible Text label above the editor (WCAG 3.3.2) and .accessibilityLabel().",
+                node: view.callExpr,
+                context: context,
+                wcagCriteriaOverride: ["3.3.2", "4.1.2"],
+                suggestion: "Add a visible Text(\"Label\") above the editor and .accessibilityLabel(\"Label\")"
+            )
+        }
     }
 }
 

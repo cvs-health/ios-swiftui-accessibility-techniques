@@ -3291,6 +3291,106 @@ final class A11yCheckCoreTests: XCTestCase {
         XCTAssertEqual(diags.count, 0)
     }
 
+    func testTextEditorMissingLabel_flagsBareEditor() {
+        let source = """
+        import SwiftUI
+        struct MyView: View {
+            @State var notes = ""
+            var body: some View {
+                TextEditor(text: $notes)
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "texteditor-missing-label")
+        XCTAssertEqual(diags.count, 1)
+        XCTAssertEqual(diags.first?.severity, .error)
+        XCTAssertTrue(diags.first?.message.contains("TextEditor has no built-in label") == true)
+    }
+
+    func testTextEditorMissingLabel_flagsOverlaidPlaceholderText() {
+        let source = """
+        import SwiftUI
+        struct MyView: View {
+            @State var notes = ""
+            var body: some View {
+                ZStack(alignment: .topLeading) {
+                    TextEditor(text: $notes)
+                    if notes.isEmpty { Text("Add a note") }
+                }
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "texteditor-missing-label")
+        XCTAssertEqual(diags.count, 1)
+    }
+
+    func testTextEditorMissingLabel_passesWithAccessibilityLabel() {
+        let source = """
+        import SwiftUI
+        struct MyView: View {
+            @State var notes = ""
+            var body: some View {
+                VStack(alignment: .leading) {
+                    Text("Notes")
+                    TextEditor(text: $notes)
+                        .frame(minHeight: 120)
+                        .accessibilityLabel("Notes")
+                }
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "texteditor-missing-label")
+        XCTAssertEqual(diags.count, 0)
+    }
+
+    func testTextEditorMissingLabel_passesInsideLabeledContent() {
+        let source = """
+        import SwiftUI
+        struct MyView: View {
+            @State var notes = ""
+            var body: some View {
+                LabeledContent("Notes") {
+                    TextEditor(text: $notes)
+                }
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "texteditor-missing-label")
+        XCTAssertEqual(diags.count, 0)
+    }
+
+    func testTextEditorMissingLabel_passesWithLabelSplitByIfConfig() {
+        let source = """
+        import SwiftUI
+        struct MyView: View {
+            @State var notes = ""
+            var body: some View {
+                TextEditor(text: $notes)
+                #if os(iOS)
+                    .scrollContentBackground(.hidden)
+                #endif
+                    .accessibilityLabel("Notes")
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "texteditor-missing-label")
+        XCTAssertEqual(diags.count, 0)
+    }
+
+    func testTextFieldMissingLabel_doesNotReportTextEditor() {
+        let source = """
+        import SwiftUI
+        struct MyView: View {
+            @State var notes = ""
+            var body: some View {
+                TextEditor(text: $notes)
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "textfield-missing-label")
+        XCTAssertEqual(diags.count, 0)
+    }
+
     func testSecureFieldMissingLabel_flagsPlaceholderOnly() {
         let source = """
         import SwiftUI
@@ -3761,7 +3861,7 @@ final class A11yCheckCoreTests: XCTestCase {
     // MARK: - Registry
 
     func testRegistryHasAllRules() {
-        XCTAssertEqual(registry.rules.count, 47)
+        XCTAssertEqual(registry.rules.count, 48)
     }
 
     func testDisableRule() {

@@ -103,6 +103,7 @@ public final class RuleRegistry {
 
         // Form Controls (WCAG 4.1.2)
         register(TextFieldMissingLabelRule())
+        register(TextEditorMissingLabelRule())
         register(SliderMissingLabelRule())
         register(StepperMissingLabelRule())
         register(PickerMissingLabelRule())

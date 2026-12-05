@@ -2,7 +2,7 @@
 
 ![a11y score](a11y-badge.svg)
 
-Static analysis for Swift/SwiftUI accessibility issues, mapped to [WCAG 2.2](https://www.w3.org/TR/WCAG22/) success criteria. Runs on your source files and reports missing labels, incorrect traits, touch target sizes, color contrast, dynamic type, and more — with 47 rules across 24 WCAG criteria. Includes a **WCAG 2.2 scoring system** that grades your files or entire project from 0–100.
+Static analysis for Swift/SwiftUI accessibility issues, mapped to [WCAG 2.2](https://www.w3.org/TR/WCAG22/) success criteria. Runs on your source files and reports missing labels, incorrect traits, touch target sizes, color contrast, dynamic type, and more — with 48 rules across 24 WCAG criteria. Includes a **WCAG 2.2 scoring system** that grades your files or entire project from 0–100.
 
 ## Check your own iOS app
 
@@ -37,7 +37,7 @@ a11y-check . --base-path /path/to/workspace  # Strip prefix from all file paths 
 a11y-check . --badge > badge.svg   # Score badge for README
 a11y-check . --watch               # Re-run on file changes
 a11y-check --generate-docs > RULES.md  # Generate rule docs
-a11y-check --list-rules            # List all 47 rules
+a11y-check --list-rules            # List all 48 rules
 ```
 
 Every run automatically includes a **WCAG 2.2 accessibility score** (0–100 with letter grade) after the diagnostics. Use `--min-score 80` to fail CI if the score drops below a threshold.
@@ -1223,7 +1223,7 @@ Once the MCP server is running, ask your AI assistant things like:
 - **"Run a11y-check on TextFieldsView.swift"** — check a specific file
 - **"Which of those are the most critical to fix?"** — the AI explains severity and WCAG impact
 - **"Fix the textfield-missing-label issues"** — the AI edits your code to add the missing labels
-- **"List all the a11y rules"** — shows all 47 rules with descriptions and WCAG criteria
+- **"List all the a11y rules"** — shows all 48 rules with descriptions and WCAG criteria
 - **"What WCAG criteria does this project fail?"** — the AI interprets the results and maps them to compliance requirements
 - **"What's the accessibility score for this project?"** — runs `a11y-check .` and explains the WCAG 2.2 score breakdown
 - **"Score ProfileView.swift"** — runs the check on a single file and highlights what to fix based on the score
@@ -1233,7 +1233,7 @@ The full loop — detect, understand, fix, report — happens conversationally w
 
 ## Rules
 
-a11y-check includes 47 rules across these categories:
+a11y-check includes 48 rules across these categories:
 
 | Category | Rules | WCAG | Impact |
 |----------|-------|------|--------|
@@ -1251,7 +1251,7 @@ a11y-check includes 47 rules across these categories:
 | **Label in Name** | `label-in-name` | 2.5.3 | Serious |
 | **Traits** | `tap-gesture-missing-button-trait` | 4.1.2 | Critical |
 | **Toggles** | `toggle-missing-label` | 4.1.2 | Critical |
-| **Form controls** | `textfield-missing-label`, `slider-missing-label`, `stepper-missing-label`, `picker-missing-label`, `picker-style-missing-accessibility` | 4.1.2 | Critical |
+| **Form controls** | `textfield-missing-label`, `texteditor-missing-label`, `slider-missing-label`, `stepper-missing-label`, `picker-missing-label`, `picker-style-missing-accessibility` | 4.1.2 | Critical |
 | **Accessibility hidden** | `hidden-parent-with-controls`, `hidden-label-text` | 4.1.2, 1.3.1 | Critical, Serious |
 | **Animation** | `animation-missing-reduce-motion` | 2.2.2 | Moderate |
 | **Tab views** | `tabview-missing-label` | 4.1.2, 2.4.2 | Serious |
@@ -1347,6 +1347,8 @@ The **input-missing-purpose** rule only flags TextFields when it can infer a spe
 The **textfield-missing-label** rule catches two problems:
 - **Error:** TextField/SecureField with an empty `""` label and no `.accessibilityLabel()` — VoiceOver users won't know what to enter.
 - **Warning:** TextField/SecureField using placeholder text as its label (e.g. `TextField("First Name", text: $name)` without a `prompt:` parameter or `.accessibilityLabel()`). Placeholder text disappears when the user starts typing and renders in low-contrast gray, failing both WCAG 3.3.2 (Labels or Instructions) and 1.4.3 (Contrast). Use a visible `Text` label above the field, or use the `prompt:` parameter to separate the placeholder from the label.
+
+The **texteditor-missing-label** rule flags a `TextEditor` with no accessible name. `TextEditor` has no title or placeholder parameter, so a bare `TextEditor(text:)` is announced only as "text view" plus its contents — a `Text` above it, or one overlaid as a fake placeholder, does not name it. It credits the same patterns as `textfield-missing-label` (`.accessibilityLabel()` on the editor, a following statement, or an enclosing `LabeledContent("…")`), and has its own ID so it can be tuned with `severity_overrides` independently of the TextField rule.
 
 The **color contrast** rule computes actual WCAG 2.x contrast ratios when both foreground and background colors can be resolved — including SwiftUI system colors (`.black`, `.white`, `.red`, etc.), `Color(red:green:blue:)` literals, hex patterns, and named colors from your `.xcassets` catalogs.
 

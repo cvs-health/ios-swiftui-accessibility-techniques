@@ -99,7 +99,11 @@ public struct LabelInNameRule: A11yRule {
     /// Deliberately narrow, because deciding which nearby `Text` is a control's label is a
     /// guess and the wrong guess is a false positive on correct code:
     ///
-    /// - the `Text` must be the **immediately preceding sibling** in the same container,
+    /// - the `Text` must be in the **unbroken run of `Text` siblings** directly above the
+    ///   control in the same container. A label is often followed by a line of helper text,
+    ///   so the nearest `Text` is not always the label: the name passes if it begins with
+    ///   any `Text` in that run, and a `Text` equal to the control's own `.accessibilityHint`
+    ///   is helper text, never the label,
     /// - both strings must be known — a literal, or a localised constant this run could
     ///   resolve — so nothing is inferred from an identifier's name,
     /// - a container that groups its children is skipped, since the label then belongs to the
@@ -119,16 +123,19 @@ public struct LabelInNameRule: A11yRule {
                       !accessibleName.isEmpty
                 else { continue }
 
-                guard let sibling = precedingTextSibling(of: control.chainRoot),
-                      let visibleText = resolvedText(sibling.text, context: context),
-                      !visibleText.isEmpty
-                else { continue }
+                guard let siblings = precedingTextSiblings(of: control.chainRoot) else { continue }
+                if groupsItsChildren(siblings.container) { continue }
 
-                if groupsItsChildren(sibling.container) { continue }
+                let hint = control.modifiers.modifiers(named: "accessibilityHint").first
+                    .flatMap { resolvedText($0.arguments.first?.text, context: context) }?
+                    .lowercased()
+                let candidates = siblings.texts
+                    .compactMap { resolvedText($0, context: context) }
+                    .filter { !$0.isEmpty && $0.lowercased() != hint }
+                guard let visibleText = candidates.first else { continue }
 
                 let nameLower = accessibleName.lowercased()
-                let visibleLower = visibleText.lowercased()
-                guard !nameLower.hasPrefix(visibleLower) else { continue }
+                guard !candidates.contains(where: { nameLower.hasPrefix($0.lowercased()) }) else { continue }
 
                 diagnostics.append(makeDiagnostic(
                     message: "The visible label \"\(visibleText)\" sits above this \(control.sourceViewType), but its accessible name is \"\(accessibleName)\". WCAG 2.5.3 asks the accessible name to begin with the visible label, so a Voice Control user can say what they see.",
@@ -155,9 +162,9 @@ public struct LabelInNameRule: A11yRule {
         return context.localizedText[text]
     }
 
-    /// The `Text(...)` immediately before this control in the same container, with the
-    /// container itself so the caller can check how it handles grouping.
-    private func precedingTextSibling(of chainRoot: ExprSyntax) -> (text: String, container: Syntax)? {
+    /// The unbroken run of `Text(...)` siblings directly above this control in the same
+    /// container, nearest first, with the container so the caller can check grouping.
+    private func precedingTextSiblings(of chainRoot: ExprSyntax) -> (texts: [String], container: Syntax)? {
         var current: Syntax? = Syntax(chainRoot)
         var item: CodeBlockItemSyntax?
         while let node = current {
@@ -166,15 +173,19 @@ public struct LabelInNameRule: A11yRule {
         }
         guard let item,
               let list = item.parent?.as(CodeBlockItemListSyntax.self),
-              let index = list.firstIndex(where: { $0.id == item.id }),
-              index > list.startIndex
+              var index = list.firstIndex(where: { $0.id == item.id })
         else { return nil }
 
-        let previous = list[list.index(before: index)]
-        guard let call = previous.item.as(FunctionCallExprSyntax.self) ?? firstCall(in: Syntax(previous.item)),
-              let text = textArgument(of: call)
-        else { return nil }
-        return (text, Syntax(list))
+        var texts: [String] = []
+        while index > list.startIndex, texts.count < 3 {
+            index = list.index(before: index)
+            let previous = list[index]
+            guard let call = previous.item.as(FunctionCallExprSyntax.self) ?? firstCall(in: Syntax(previous.item)),
+                  let text = textArgument(of: call)
+            else { break }
+            texts.append(text)
+        }
+        return texts.isEmpty ? nil : (texts, Syntax(list))
     }
 
     /// The outermost call in a node, so `Text("x").font(.body)` yields the `Text` call.

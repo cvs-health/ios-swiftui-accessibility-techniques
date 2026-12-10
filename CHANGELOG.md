@@ -80,6 +80,12 @@ iOS app changes made after 26.8 shipped, not yet in the App Store.
 
   Swipe action labels are always white, so the three tints are fixed at `#DC143C`, `#B85900`, and `#0055B3` rather than following the colour scheme — `role: .destructive` alone gives white on `.systemRed` at 3.26:1. The row's unread dot and flag glyph do follow the scheme, because they sit on the list background rather than on their own fill.
 
+### a11y-check
+
+#### Fixed - 2026-12-10
+
+- **`label-in-name` no longer mistakes helper text for a control's visible label** (`Rules/LabelInNameRules.swift`). The adjacent-label check compared a field's accessible name only against the `Text` directly above it. A common form layout puts a bold label, then a line of secondary helper text, then the field, and also sets the helper text as the field's `.accessibilityHint`. In that layout the check read the helper text as the label and reported a 2.5.3 failure on correct code: `TextEditor` labelled "Clipboard text" under `Text("Clipboard text")` and `Text("Enter text to add to history.")` was flagged because its name didn't begin with "Enter text to add to history.". The check now looks at the unbroken run of up to three `Text` siblings directly above the control. It skips any that equal the control's own `.accessibilityHint` and passes if the name begins with any of the rest. A non-`Text` sibling still ends the run, and a real mismatch with the label above the helper text is still reported. Three tests cover the reported layout, a mismatch behind helper text, and a run broken by a `Divider`.
+
 ## [a11y-check 0.8.0] - 2026-12-04
 
 ### a11y-check

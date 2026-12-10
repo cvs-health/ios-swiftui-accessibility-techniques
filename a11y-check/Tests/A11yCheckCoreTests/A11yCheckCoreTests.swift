@@ -1202,6 +1202,71 @@ final class A11yCheckCoreTests: XCTestCase {
         XCTAssertEqual(analyze(source, ruleID: "label-in-name").count, 0)
     }
 
+    /// A label followed by helper text: the nearest Text is the hint, the label is above it.
+    func testLabelInName_helperTextBetweenLabelAndControlPasses() {
+        let source = """
+        import SwiftUI
+        struct AddSheet: View {
+            @State private var newText = ""
+            var body: some View {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Clipboard text")
+                        .font(.body.bold())
+                    Text("Enter text to add to history.")
+                        .foregroundStyle(.secondary)
+                    TextEditor(text: $newText)
+                        .padding(10)
+                        .accessibilityLabel("Clipboard text")
+                        .accessibilityHint("Enter text to add to history.")
+                }
+            }
+        }
+        """
+        XCTAssertEqual(analyze(source, ruleID: "label-in-name").count, 0)
+    }
+
+    /// Skipping the hint must not hide a real mismatch with the label above it.
+    func testLabelInName_helperTextSkippedButLabelStillMismatches() {
+        let source = """
+        import SwiftUI
+        struct AddSheet: View {
+            @State private var newText = ""
+            var body: some View {
+                VStack(alignment: .leading) {
+                    Text("Clipboard text")
+                    Text("Enter text to add to history.")
+                    TextEditor(text: $newText)
+                        .accessibilityLabel("Notes")
+                        .accessibilityHint("Enter text to add to history.")
+                }
+            }
+        }
+        """
+        let diags = analyze(source, ruleID: "label-in-name")
+        XCTAssertEqual(diags.count, 1)
+        XCTAssertTrue(diags[0].message.contains("\"Clipboard text\""), diags[0].message)
+    }
+
+    /// A non-Text view between the label and the control ends the run.
+    func testLabelInName_runStopsAtNonTextSibling() {
+        let source = """
+        import SwiftUI
+        struct Search: View {
+            @State private var text = ""
+            var body: some View {
+                VStack(alignment: .leading) {
+                    Text("Address")
+                    Divider()
+                    Text("Searching near")
+                    TextField("", text: $text)
+                        .accessibilityLabel("Address")
+                }
+            }
+        }
+        """
+        XCTAssertEqual(analyze(source, ruleID: "label-in-name").count, 1)
+    }
+
     /// When the container groups its children the visible label belongs to the group.
     func testLabelInName_groupedContainerIsSkipped() {
         let source = """

@@ -47,7 +47,7 @@ Two numbers in the description have to be maintained by hand:
 | Claim | Source of truth | Current |
 | --- | --- | --- |
 | techniques | entries in `iOSswiftUIa11yTechniques/iOSswiftUIa11yTechniques/Techniques.swift` | 93 |
-| a11y-check rules | `a11y-check --list-rules` header line of the released version (`brew install` 0.8.0) | 48 rules |
+| a11y-check rules | `a11y-check --list-rules` header line of the released version (`brew install` 0.8.1) | 48 rules |
 | WCAG criteria | unique criteria across those rules, see below | 24 criteria |
 
 Both are also quoted in [README.md](README.md), `a11y-check/README.md`, `Documentation/A11yCheck.md`, `SKILL.md`, and `A11yCheckView.swift` — update all of them together. To recount the criteria:

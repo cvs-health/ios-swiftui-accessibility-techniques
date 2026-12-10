@@ -50,11 +50,13 @@ Requires Swift 5.9+ and macOS 13+.
 
 ```bash
 brew tap cvs-health/ios-swiftui-accessibility-techniques https://github.com/cvs-health/ios-swiftui-accessibility-techniques.git
-brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
+This installs the latest tagged release. To build unreleased changes from `main` instead, add `--HEAD`.
+
 If the build fails with `cannot find type 'SendableMetatype' in scope`, run:  
-`env -u SDKROOT brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check`
+`env -u SDKROOT brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check`
 
 Then run `a11y-check` from anywhere. Run `a11y-check --version` to verify the install. Run `which a11y-check` to confirm the install path (typically `/opt/homebrew/bin/a11y-check`).
 
@@ -945,7 +947,7 @@ Install via Homebrew, then add a Run Script build phase. Errors appear inline bu
 **1. Install a11y-check:**
 
 ```bash
-brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 **2. Add the Run Script build phase:**
@@ -1013,17 +1015,23 @@ Use this to decide what to enforce; use Option A or B to enforce it.
 
 ### Keeping the binary up to date
 
-If you use the Run Script approach, the Homebrew binary may become outdated. To update:
+If you use the Run Script approach, the Homebrew binary may become outdated. To update to the latest release:
 
 ```bash
-brew uninstall a11y-check && brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew update && brew upgrade a11y-check
+```
+
+If you installed with `--HEAD`, `brew upgrade` leaves you on `main`, not a release. Update `main` with `brew upgrade --fetch-HEAD a11y-check`, or switch to releases once:
+
+```bash
+brew uninstall a11y-check && brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 Check your version with:
 
 ```bash
 a11y-check --version
-# Example output: 0.3.0 (abc1234 2026-05-04)
+# Example output: 0.8.1 (3d70635 2026-12-10)
 ```
 
 ### Troubleshooting
@@ -1039,7 +1047,7 @@ brew tap --force cvs-health/ios-swiftui-accessibility-techniques https://github.
 Run `brew link cvs-health/ios-swiftui-accessibility-techniques/a11y-check` to link the binary.
 
 **"Error: invalid option: --HEAD":**  
-`brew reinstall` does not support `--HEAD`. Uninstall first, then install:
+`brew reinstall` does not support `--HEAD`. To update a `--HEAD` install, use `brew upgrade --fetch-HEAD a11y-check`, or uninstall and install again:
 
 ```bash
 brew uninstall a11y-check
@@ -1052,14 +1060,14 @@ If `brew install` fails with `Dir.chdir` or "no such file or directory", the loc
 ```bash
 brew untap cvs-health/ios-swiftui-accessibility-techniques
 brew tap cvs-health/ios-swiftui-accessibility-techniques https://github.com/cvs-health/ios-swiftui-accessibility-techniques.git
-brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 **Old version after update:**  
-If `a11y-check --version` shows an old version (e.g. `0.1.0` without a commit hash), uninstall and reinstall:
+If `a11y-check --version` shows an old version (e.g. `0.1.0` without a commit hash), run `brew list --versions a11y-check`. `HEAD-<commit>` means a `--HEAD` install, which `brew upgrade` leaves alone. Switch to releases:
 
 ```bash
-brew uninstall a11y-check && brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew uninstall a11y-check && brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 **No annotations in Xcode (Run Script):**  
@@ -1403,7 +1411,7 @@ Scanning a large project can take 30–60+ seconds. Scope the scan to a specific
 Run the install with SDKROOT cleared:
 
 ```bash
-env -u SDKROOT brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+env -u SDKROOT brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 ## License

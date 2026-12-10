@@ -80,6 +80,16 @@ iOS app changes made after 26.8 shipped, not yet in the App Store.
 
   Swipe action labels are always white, so the three tints are fixed at `#DC143C`, `#B85900`, and `#0055B3` rather than following the colour scheme — `role: .destructive` alone gives white on `.systemRed` at 3.26:1. The row's unread dot and flag glyph do follow the scheme, because they sit on the list background rather than on their own fill.
 
+### a11y-check
+
+#### Changed - 2026-12-10
+
+- **Homebrew now installs the latest release, not `main`** (`Formula/a11y-check.rb`). The tap's formula only had a `head` spec, so every install, including the README's `brew install --HEAD`, built whatever `main` was that day, and `brew upgrade` never found anything to upgrade. The release pins for 0.8.0 and 0.8.1 had gone into `a11y-check/homebrew/a11y-check.rb`, which no tap reads. That copy is deleted, and its pin and test moved into the real formula, pinned to `0.8.1`. `brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check` now installs 0.8.1, and `brew upgrade a11y-check` picks up later releases. `--HEAD` still builds `main`. Existing `--HEAD` installs stay on `main` until uninstalled and installed again, which both READMEs now say, along with `brew upgrade --fetch-HEAD` for anyone who wants to stay on `main`. The build plugin's "not found" warning now suggests the release install too.
+
+#### Fixed - 2026-12-10
+
+- **`--version` no longer says `-dirty` on a clean Homebrew build** (`generate-build-info.sh`, `Formula/a11y-check.rb`). Homebrew copies the checkout before building, so every file has a new modification time, and `git diff-index` read them all as modified without a refreshed index. The first stable 0.8.1 install reported `3d70635-dirty`. The script now runs `git update-index -q --refresh` before checking. The formula runs it as well, since the 0.8.1 tag has the old script; that install now reports `0.8.1 (3d70635 2026-12-10)` and passes `brew test`.
+
 ## [a11y-check 0.8.1] - 2026-12-10
 
 ### a11y-check

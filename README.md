@@ -15,12 +15,12 @@ To see **a11y-check** accessibility warnings and errors inline in Xcode when you
 
 ```bash
 brew tap cvs-health/ios-swiftui-accessibility-techniques https://github.com/cvs-health/ios-swiftui-accessibility-techniques.git
-brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 Without this step the project still builds and runs, but the a11y-check build phase is silently skipped.
 
-To verify it installed correctly, run `a11y-check --version`. To update later, run `brew uninstall a11y-check && brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check`.
+To verify it installed correctly, run `a11y-check --version`. To update later, run `brew update && brew upgrade a11y-check`. If you installed with `--HEAD` before releases were published, `brew upgrade` won't move you onto them: run `brew uninstall a11y-check && brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check` once.
 
 ## A11y Checker (a11y-check)
 
@@ -45,13 +45,14 @@ Static analysis for SwiftUI accessibility issues, mapped to WCAG 2.2 success cri
 
 ```bash
 brew tap cvs-health/ios-swiftui-accessibility-techniques https://github.com/cvs-health/ios-swiftui-accessibility-techniques.git
-brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
+brew install cvs-health/ios-swiftui-accessibility-techniques/a11y-check
 ```
 
 Then from your app folder: `a11y-check .`
 
 To verify it installed: `a11y-check --version`  
-To update later: `brew uninstall a11y-check && brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check`
+To update later: `brew update && brew upgrade a11y-check`  
+To get unreleased changes from `main` instead: `brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check`, then update with `brew upgrade --fetch-HEAD a11y-check`
 
 **Or build from source:**  
 Requires **Swift 5.9+** and **macOS 13+** (Xcode or [Swift.org](https://swift.org) toolchain). From a terminal:
